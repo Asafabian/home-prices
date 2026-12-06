@@ -1,0 +1,30 @@
+name: prices
+
+on:
+  schedule:
+    - cron: "30 1 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install il-supermarket-scraper
+      - run: python scrape.py
+      - name: save prices
+        if: always()
+        run: |
+          git config user.name "prices-bot"
+          git config user.email "prices-bot@users.noreply.github.com"
+          git add data || true
+          git commit -m "prices $(date +%F)" || echo "nothing new"
+          git push || true
+          curl -s https://purge.jsdelivr.net/gh/${{ github.repository }}@main/data/latest.json || true
