@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: "30 1 * * *"
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [scrape.py, .github/workflows/prices.yml]
+
+concurrency: prices
 
 permissions:
   contents: write
@@ -17,7 +22,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - run: pip install il-supermarket-scraper
+      - run: pip install il-supermarket-scraper==1.0.8
       - run: python scrape.py
       - name: save prices
         if: always()
