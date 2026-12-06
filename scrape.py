@@ -41,11 +41,15 @@ def download(scraper, types, regex=None):
         kw = dict(enabled_scrapers=[scraper], files_types=[types], multiprocessing=1)
         if regex:
             kw["file_name_regex"] = regex
-        ScarpingTask(**kw).start(limit=None, single_pass=True)
+        task = ScarpingTask(**kw)
+        task.start(limit=None, single_pass=True)
+        if hasattr(task, "join"):
+            task.join()  # start() runs in the background: wait for the downloads
     finally:
         os.chdir(here)
     files = [f for f in glob.glob(os.path.join(work, "**", "*"), recursive=True)
              if os.path.isfile(f) and not f.endswith(".json")]
+    print("   downloaded %d files" % len(files))
     return files
 
 
