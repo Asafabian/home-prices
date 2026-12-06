@@ -33,3 +33,4 @@ jobs:
           git commit -m "prices $(date +%F)" || echo "nothing new"
           git push || true
           curl -s https://purge.jsdelivr.net/gh/${{ github.repository }}@main/data/latest.json || true
+          curl -s https://purge.jsdelivr.net/gh/${{ github.repository }}@main/data/latest.js || true

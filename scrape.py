@@ -12,6 +12,7 @@ from il_supermarket_scarper.utils.file_output import DiskFileOutput
 TODAY = datetime.datetime.now(ZoneInfo("Asia/Jerusalem")).strftime("%Y-%m-%d")
 OUT = "data"
 LATEST = os.path.join(OUT, "latest.json")
+LATEST_JS = os.path.join(OUT, "latest.js")  # same data as a script, for apps that cannot fetch JSON
 HISTORY = os.path.join(OUT, "history.csv")
 MIN_ITEMS = 1000  # fewer than this means a broken/partial file: keep the old data
 
@@ -20,6 +21,7 @@ BRANCHES = [
     ("SHUFERSAL", "שופרסל שלי", 3, "שופרסל שלי גבעתיים - סירקין 17", False),
     ("RAMI_LEVY", "רמי לוי בשכונה", 713, "רמי לוי בשכונה - בן גוריון 182 גבעתיים", False),
     ("TIV_TAAM", "טיב טעם", 68, "טיב טעם - סירקין 13 גבעתיים", False),
+    ("DOR_ALON", "am:pm כצנלסון", 531, "am:pm - כצנלסון 129 גבעתיים", False),
     ("OSHER_AD", "אושר עד, בני ברק", 11, "אושר עד - הקישון 11 בני ברק", True),
 ]
 
@@ -137,8 +139,11 @@ def main():
     for label, items in new_items.items():
         old["items"][label] = items
     result = {"updated": TODAY, "status": status, "chains": old["chains"], "items": old["items"]}
+    text = json.dumps(result, ensure_ascii=False, separators=(",", ":"))
     with open(LATEST, "w", encoding="utf-8") as f:
-        json.dump(result, f, ensure_ascii=False, separators=(",", ":"))
+        f.write(text)
+    with open(LATEST_JS, "w", encoding="utf-8") as f:
+        f.write("window.NEST_PRICES = " + text + ";")
     print("STATUS", json.dumps(status, ensure_ascii=False))
     if not new_items and not only:
         sys.exit(1)
